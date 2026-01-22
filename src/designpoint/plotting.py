@@ -21,8 +21,8 @@ DEFAULT_KWARGS_PLOT = {
     'dpi': 100,
 
     # Axes parameters
-    'xlabel': 'Density (n)',
-    'ylabel': 'Electron Temperature (T)',
+    'xlabel': r'Density $(10^{19}m^{-3})$',
+    'ylabel': r'$T_e$ (eV)',
     'title': 'SLAM Design Point Search',
     'grid': True,
     'xscale': 'linear',  # 'linear' or 'log'
@@ -186,7 +186,14 @@ def design_plot(
 
         # Add inline labels if requested
         if plot_params['add_labels']:
-            ax.clabel(cs, inline=True, fontsize=plot_params['label_fontsize'])
+            # Create custom label format: "label=value"
+            if label is not None:
+                # Create a dict mapping each level to "label=value"
+                fmt = {level: f"{label}={level}" for level in levels}
+                ax.clabel(cs, inline=True, fontsize=plot_params['label_fontsize'], fmt=fmt)
+            else:
+                # If no label provided, just show the value
+                ax.clabel(cs, inline=True, fontsize=plot_params['label_fontsize'])
 
     # 7. Add labels, legend, grid
     ax.set_xlabel(plot_params['xlabel'])
