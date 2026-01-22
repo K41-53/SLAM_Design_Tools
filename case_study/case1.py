@@ -5,13 +5,13 @@ from scipy.constants import mu_0, m_e, m_p, elementary_charge
 
 # %% n in 10^19, T in eV
 kwargs = {
-    "B_max": 0.2, # T
-    "B_min": 0.1, # T
+    "B_max": 0.25, # T
+    "B_min": 0.05, # T
     "a_s": 0.06, # m
     "L": 1.5,# m
     "R": 0.5,
 }
-
+#%%
 def rhoStar_ion_mirror(n, T, a_s, B_max, B_min, **kwargs):
     rho = np.sqrt(m_p*T*elementary_charge)/(elementary_charge*B_min)
     rhoStar = rho / (a_s*np.sqrt(B_max/B_min))
@@ -28,25 +28,105 @@ def beta_st(n, T, B_max, **kwargs):
 def beta_m(n, T, B_min, **kwargs):
     return n*10**19*T*elementary_charge*2*mu_0/B_min**2
 
-def nu_star_e(n, T):
-    pass
+def nu_star_e(n, T, L, **kwargs):
+    """
+    Calculate electron collisionality parameter nu_star_e.
+    
+    nu_star = nu_e * tau_transit_e
+    
+    Parameters:
+    -----------
+    n : float or array
+        Density in 10^19 m^-3
+    T : float or array
+        Temperature in eV
+    L : float
+        Connection length in m
+    
+    Returns:
+    --------
+    nu_star_e : float or array
+        Electron collisionality parameter (dimensionless)
+    """
+    # Convert density to cm^-3
+    n_cm = n * 1e13  # from 10^19 m^-3 to cm^-3
+    
+    # Coulomb logarithm (typical value for fusion plasmas)
+    lnLambda = 17.0
+    
+    # Electron-ion collision frequency (s^-1)
+    # Formula: nu_e = 2.91e-6 * n_e * lnLambda / T_e^(3/2)
+    nu_e = 2.91e-6 * n_cm * lnLambda / (T**(3/2))
+    
+    # Electron thermal velocity: v_th_e = sqrt(T*e/m_e)
+    v_th_e = np.sqrt(T * elementary_charge / m_e)
+    
+    # Electron transit time
+    tau_e = L / v_th_e
+    
+    # Electron collisionality parameter
+    nu_star_e = nu_e * tau_e
+    
+    return nu_star_e
 
-def nu_star_i(n, T):
-    pass
+def nu_star_i(n, T, L, **kwargs):
+    """
+    Calculate ion collisionality parameter nu_star_i.
+    
+    nu_star = nu_i * tau_transit_i
+    
+    Parameters:
+    -----------
+    n : float or array
+        Density in 10^19 m^-3
+    T : float or array
+        Temperature in eV (assuming T_i = T_e)
+    L : float
+        Connection length in m
+    
+    Returns:
+    --------
+    nu_star_i : float or array
+        Ion collisionality parameter (dimensionless)
+    """
+    # Convert density to cm^-3
+    n_cm = n * 1e13  # from 10^19 m^-3 to cm^-3
+    
+    # Coulomb logarithm (typical value for fusion plasmas)
+    lnLambda = 17.0
+    
+    # Ion-ion collision frequency (s^-1)
+    # Formula: nu_i = 4.80e-8 * n_i * lnLambda / T_i^(3/2)
+    nu_i = 4.80e-8 * n_cm * lnLambda / (T**(3/2))
+    
+    # Ion thermal velocity: v_th_i = sqrt(T*e/m_p)
+    v_th_i = np.sqrt(T * elementary_charge / m_p)
+    
+    # Ion transit time
+    tau_i = L / v_th_i
+    
+    # Ion collisionality parameter
+    nu_star_i = nu_i * tau_i
+    
+    return nu_star_i
 #%%
 
 fig1, ax1 = design_plot(
         function_list=[
-            rhoStar_ion_mirror,
             rhoStar_ion_st,
+            rhoStar_ion_mirror,
             beta_st,
             beta_m,
+            nu_star_e,
+            nu_star_i,
         ],
         contours=[
-            [0.01, 0.05, 0.1, 0.2, 0.3], # rho mirror
-            [0.01, 0.05, 0.1, 0.2 ,0.3], # rho stellarator
-            [0.01, 0.05], # st beta
-            [0.1, 0.3, 0.5] # mirror beta
+            [0.01, 0.05, 0.07, 0.1, 0.15, 0.2], # rho stellarator
+            [0.01, 0.05, 0.07, 0.1, 0.15, 0.2], # rho mirror
+            [0.01, 0.05, 0.1], # st beta
+            [0.1, 0.3, 0.5, 0.7], # mirror beta
+            [0.1,1,10], # nu_star_e
+            [0.1,1,10], # nu_star_i
         ],
         kwargs_parameters=kwargs,
         kwargs_plot={
@@ -54,13 +134,15 @@ fig1, ax1 = design_plot(
             'T_range': (0, 150),
             'title': f'{kwargs}',
             'labels': [
-                r'$\rho^*_m$',
                 r'$\rho^*_s$',
+                r'$\rho^*_m$',
                 r'$\beta_{s}$',
                 r'$\beta_{m}$',
+                r'$\nu^*_e$',
+                r'$\nu^*_i$',
             ],
-            'colors': ['C0'],
-            'linestyles': ['dashed'],
+            'colors': ['C0', 'C0', "C1", "C1", "C2", "C2"],
+            'linestyles': ['dashed', "dotted"]*2+['dashed']*2,
             'linewidths': [2.0],
             'show_legend': False,
             'show_plot': True,
