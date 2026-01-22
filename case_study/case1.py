@@ -150,4 +150,5 @@ fig1, ax1 = design_plot(
             'label_fontsize': 15,
         }
     )
+fig1.savefig("case1")
 # %%
