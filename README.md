@@ -1,10 +1,10 @@
 # Design Point Search for SLAM
 
-A Python package for visualizing design space constraints in SLAM (Simultaneous Localization and Mapping) systems through 2D contour plots.
+A Python package for visualizing design space constraints in SLAM (Simultaneous Localization and Mapping) systems through 2D contour plots. The package plots density (n) versus electron temperature (T) to help explore feasible operating regions.
 
 ## Features
 
-- Plot multiple constraint functions on a single 2D grid
+- Plot multiple constraint functions on a single 2D grid (density vs electron temperature)
 - Flexible contour levels for each function
 - Comprehensive customization options (colors, line styles, labels)
 - Support for both vectorized and scalar functions
@@ -33,21 +33,19 @@ pip install -e ".[dev]"
 from designpoint import design_plot
 
 # Define a constraint function
-def density_constraint(n, T, min_density=10, **kwargs):
-    """Points per unit time must exceed minimum density."""
-    return n / T - min_density
+def beta_limit(n, T, beta_N=0.03, **kwargs):
+    """Normalized beta constraint: β_N = n/T^2."""
+    return n / T**2 - beta_N
 
 # Create the plot
 fig, ax = design_plot(
-    function_list=[density_constraint],
+    function_list=[beta_limit],
     contours=[[0]],  # Zero contour = constraint boundary
-    kwargs_parameters={'min_density': 10},
+    kwargs_parameters={'beta_N': 0.03},
     kwargs_plot={
-        'n_range': (0, 1000),
-        'T_range': (0, 100),
-        'xlabel': 'Number of points (n)',
-        'ylabel': 'Time (T)',
-        'title': 'SLAM Density Constraint'
+        'n_range': (1e19, 1e21),
+        'T_range': (1, 100),
+        'title': 'SLAM Beta Constraint'
     }
 )
 ```
@@ -56,28 +54,31 @@ fig, ax = design_plot(
 
 ```python
 # Define multiple constraint functions
-def density_constraint(n, T, min_density=10, **kwargs):
-    return n / T - min_density
+def beta_limit(n, T, beta_N=0.03, **kwargs):
+    """Beta limit: β_N = n/T^2."""
+    return n / T**2 - beta_N
 
-def points_constraint(n, T, max_points=1000, **kwargs):
-    return max_points - n
+def density_limit(n, T, n_max=1e21, **kwargs):
+    """Maximum density constraint."""
+    return n_max - n
 
-def time_constraint(n, T, max_time=100, **kwargs):
-    return max_time - T
+def temperature_limit(n, T, T_min=5, **kwargs):
+    """Minimum temperature constraint."""
+    return T - T_min
 
 # Plot all constraints together
 fig, ax = design_plot(
-    function_list=[density_constraint, points_constraint, time_constraint],
+    function_list=[beta_limit, density_limit, temperature_limit],
     contours=[[0], [0], [0]],
     kwargs_parameters={
-        'min_density': 10,
-        'max_points': 1000,
-        'max_time': 100
+        'beta_N': 0.03,
+        'n_max': 1e21,
+        'T_min': 5
     },
     kwargs_plot={
-        'n_range': (0, 1500),
-        'T_range': (0, 150),
-        'labels': ['Density ≥ 10', 'Points ≤ 1000', 'Time ≤ 100'],
+        'n_range': (1e19, 2e21),
+        'T_range': (1, 100),
+        'labels': ['Beta limit', 'Density limit', 'Temperature limit'],
         'colors': ['blue', 'red', 'green'],
         'show_legend': True
     }
@@ -104,12 +105,13 @@ def design_plot(
 ) -> Tuple[Figure, Axes]
 ```
 
-Creates a 2D contour plot of multiple functions with different constraint levels.
+Creates a 2D contour plot of multiple functions with different constraint levels. The plot shows density (n) on the x-axis and electron temperature (T) on the y-axis.
 
 **Parameters:**
 
 - `function_list`: List of functions with signature `func(n, T, **kwargs) -> float`
-  - Each function takes two variables (n, T) plus keyword parameters
+  - Each function takes two variables: n (density) and T (electron temperature)
+  - Plus keyword parameters specified in `kwargs_parameters`
   - Functions can accept scalar or numpy array inputs
 
 - `contours`: List of contour levels for each function
@@ -119,10 +121,10 @@ Creates a 2D contour plot of multiple functions with different constraint levels
 
 - `kwargs_parameters`: Dictionary of parameters passed to all functions
   - Shared across all functions in `function_list`
-  - Example: `{'min_density': 10, 'max_points': 1000}`
+  - Example: `{'beta_N': 0.03, 'n_max': 1e21}`
 
 - `kwargs_plot`: Dictionary of plotting configuration parameters
-  - Grid parameters: `n_range`, `T_range`, `n_points`
+  - Grid parameters: `n_range` (density range), `T_range` (temperature range), `n_points`
   - Figure parameters: `figsize`, `dpi`
   - Axes parameters: `xlabel`, `ylabel`, `title`, `grid`
   - Styling: `colors`, `linestyles`, `linewidths`, `labels`

@@ -16,18 +16,18 @@ def create_grid(
     Parameters
     ----------
     n_range : Tuple[float, float]
-        Range for n variable as (n_min, n_max)
+        Range for density (n) as (n_min, n_max)
     T_range : Tuple[float, float]
-        Range for T variable as (T_min, T_max)
+        Range for electron temperature (T) as (T_min, T_max)
     n_points : int, optional
         Number of points per dimension, by default 100
 
     Returns
     -------
     N : ndarray
-        2D array of n values from meshgrid
+        2D array of density values from meshgrid
     T : ndarray
-        2D array of T values from meshgrid
+        2D array of electron temperature values from meshgrid
 
     Examples
     --------
@@ -59,12 +59,13 @@ def evaluate_function_on_grid(
     Parameters
     ----------
     func : Callable
-        Function with signature func(n, T, **kwargs) -> float
+        Function with signature func(n, T, **kwargs) -> float where
+        n is density and T is electron temperature.
         Should accept scalar or array inputs
     N : ndarray
-        2D meshgrid array of n values
+        2D meshgrid array of density values
     T : ndarray
-        2D meshgrid array of T values
+        2D meshgrid array of electron temperature values
     kwargs_parameters : dict
         Dictionary of parameters to pass to func
 

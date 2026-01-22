@@ -2,7 +2,8 @@
 Basic example of using design_plot for SLAM constraint visualization.
 
 This example demonstrates how to use the design_plot function to visualize
-various SLAM design space constraints including density, total points, and time.
+SLAM design space constraints. The plots show density (n) vs electron temperature (T)
+with various physics constraints like beta limits, density limits, etc.
 """
 
 import numpy as np
@@ -10,41 +11,21 @@ from designpoint import design_plot
 
 
 # Define constraint functions for SLAM design space
-def density_constraint(n, T, min_density=10, **kwargs):
+def beta_limit(n, T, beta_N=0.03, **kwargs):
     """
-    Points per unit time must exceed minimum density.
+    Normalized beta constraint.
+
+    Beta is the ratio of plasma pressure to magnetic pressure: β = nT/B².
+    The normalized beta β_N ≈ n/T² for a given magnetic field configuration.
 
     Parameters
     ----------
     n : float or ndarray
-        Number of points
+        Plasma density (m⁻³)
     T : float or ndarray
-        Time duration
-    min_density : float
-        Minimum required density (points per unit time)
-    **kwargs : dict
-        Additional parameters (ignored)
-
-    Returns
-    -------
-    float or ndarray
-        Constraint value (0 at boundary, positive when satisfied)
-    """
-    return n / T - min_density
-
-
-def total_points_constraint(n, T, max_points=1000, **kwargs):
-    """
-    Total points must not exceed maximum.
-
-    Parameters
-    ----------
-    n : float or ndarray
-        Number of points
-    T : float or ndarray
-        Time duration (unused but required for signature)
-    max_points : float
-        Maximum allowed points
+        Electron temperature (keV)
+    beta_N : float
+        Normalized beta limit
     **kwargs : dict
         Additional parameters (ignored)
 
@@ -53,21 +34,21 @@ def total_points_constraint(n, T, max_points=1000, **kwargs):
     float or ndarray
         Constraint value (0 at boundary, negative when violated)
     """
-    return max_points - n
+    return beta_N - n / T**2
 
 
-def time_constraint(n, T, max_time=100, **kwargs):
+def density_upper_limit(n, T, n_max=1e21, **kwargs):
     """
-    Total time must not exceed maximum.
+    Maximum density constraint.
 
     Parameters
     ----------
     n : float or ndarray
-        Number of points (unused but required for signature)
+        Plasma density (m⁻³)
     T : float or ndarray
-        Time duration
-    max_time : float
-        Maximum allowed time
+        Electron temperature (keV, unused but required for signature)
+    n_max : float
+        Maximum allowed density (m⁻³)
     **kwargs : dict
         Additional parameters (ignored)
 
@@ -76,22 +57,21 @@ def time_constraint(n, T, max_time=100, **kwargs):
     float or ndarray
         Constraint value (0 at boundary, negative when violated)
     """
-    return max_time - T
+    return n_max - n
 
 
-def computational_constraint(n, T, compute_per_point=0.05, **kwargs):
+def temperature_lower_limit(n, T, T_min=5, **kwargs):
     """
-    Computational budget: processing time per point times number of points
-    must not exceed total time.
+    Minimum temperature constraint.
 
     Parameters
     ----------
     n : float or ndarray
-        Number of points
+        Plasma density (m⁻³, unused but required for signature)
     T : float or ndarray
-        Time duration
-    compute_per_point : float
-        Computation time per point
+        Electron temperature (keV)
+    T_min : float
+        Minimum required temperature (keV)
     **kwargs : dict
         Additional parameters (ignored)
 
@@ -100,33 +80,61 @@ def computational_constraint(n, T, compute_per_point=0.05, **kwargs):
     float or ndarray
         Constraint value (0 at boundary, negative when violated)
     """
-    return T - n * compute_per_point
+    return T - T_min
+
+
+def fusion_power_density(n, T, P_min=1e6, **kwargs):
+    """
+    Minimum fusion power density constraint.
+
+    Fusion power density scales approximately as P ~ n²T² for DT fusion
+    (simplified for demonstration purposes).
+
+    Parameters
+    ----------
+    n : float or ndarray
+        Plasma density (m⁻³)
+    T : float or ndarray
+        Electron temperature (keV)
+    P_min : float
+        Minimum required power density (arbitrary units)
+    **kwargs : dict
+        Additional parameters (ignored)
+
+    Returns
+    -------
+    float or ndarray
+        Constraint value (0 at boundary, negative when violated)
+    """
+    # Simplified power density: P ~ n²T²
+    P = (n / 1e20)**2 * T**2
+    return P - P_min
 
 
 if __name__ == "__main__":
     print("SLAM Design Point Search - Basic Example")
     print("=" * 50)
+    print("Variables: n = density (m⁻³), T = electron temperature (keV)")
+    print("=" * 50)
 
     # Example 1: Single constraint
-    print("\nExample 1: Single density constraint")
+    print("\nExample 1: Single beta constraint")
     print("-" * 50)
 
     fig1, ax1 = design_plot(
-        function_list=[density_constraint],
+        function_list=[beta_limit],
         contours=[[0]],  # Zero level = constraint boundary
-        kwargs_parameters={'min_density': 10},
+        kwargs_parameters={'beta_N': 0.03},
         kwargs_plot={
-            'n_range': (0, 1500),
-            'T_range': (0, 150),
-            'xlabel': 'Number of points (n)',
-            'ylabel': 'Time (T)',
-            'title': 'SLAM Density Constraint (n/T ≥ 10)',
-            'labels': ['Density = 10'],
+            'n_range': (1e19, 1e21),
+            'T_range': (1, 100),
+            'title': 'SLAM Beta Limit (β_N = 0.03)',
+            'labels': ['Beta limit'],
             'colors': ['blue'],
             'show_plot': False,  # Don't show yet
         }
     )
-    print("Created single constraint plot")
+    print("Created single beta constraint plot")
 
     # Example 2: Multiple constraints
     print("\nExample 2: Multiple SLAM constraints")
@@ -134,34 +142,32 @@ if __name__ == "__main__":
 
     fig2, ax2 = design_plot(
         function_list=[
-            density_constraint,
-            total_points_constraint,
-            time_constraint,
-            computational_constraint
+            beta_limit,
+            density_upper_limit,
+            temperature_lower_limit,
+            fusion_power_density
         ],
         contours=[
-            [0],      # Density boundary
-            [0],      # Points boundary
-            [0],      # Time boundary
-            [0]       # Computation boundary
+            [0],      # Beta limit boundary
+            [0],      # Density limit boundary
+            [0],      # Temperature limit boundary
+            [0]       # Power density boundary
         ],
         kwargs_parameters={
-            'min_density': 10,
-            'max_points': 1000,
-            'max_time': 100,
-            'compute_per_point': 0.05
+            'beta_N': 0.03,
+            'n_max': 8e20,
+            'T_min': 5,
+            'P_min': 1e6
         },
         kwargs_plot={
-            'n_range': (0, 1500),
-            'T_range': (0, 150),
-            'xlabel': 'Number of points (n)',
-            'ylabel': 'Time (T)',
-            'title': 'SLAM Design Space - Multiple Constraints',
+            'n_range': (1e19, 1e21),
+            'T_range': (1, 100),
+            'title': 'SLAM Operating Space - Multiple Constraints',
             'labels': [
-                'Density ≥ 10',
-                'Points ≤ 1000',
-                'Time ≤ 100',
-                'Computation feasible'
+                'Beta limit (β_N ≤ 0.03)',
+                'Density limit (n ≤ 8×10²⁰ m⁻³)',
+                'Temperature limit (T ≥ 5 keV)',
+                'Power density (P ≥ 10⁶)'
             ],
             'colors': ['blue', 'red', 'green', 'orange'],
             'linestyles': ['solid', 'dashed', 'dotted', 'dashdot'],
@@ -174,36 +180,34 @@ if __name__ == "__main__":
 
     # Add feasible region annotation
     ax2.text(
-        500, 50, 'Feasible\nRegion',
+        4e20, 20, 'Feasible\nRegion',
         fontsize=14, fontweight='bold',
         ha='center', va='center',
         bbox=dict(boxstyle='round', facecolor='lightgreen', alpha=0.3)
     )
 
     # Example 3: Multiple contour levels per function
-    print("\nExample 3: Multiple contour levels")
+    print("\nExample 3: Multiple beta contour levels")
     print("-" * 50)
 
     fig3, ax3 = design_plot(
         function_list=[
-            density_constraint,
-            total_points_constraint
+            beta_limit,
+            density_upper_limit
         ],
         contours=[
-            [0, 5, 15, 20],  # Multiple density levels
-            [0, 500, 1000, 1500]  # Multiple point limits
+            [0, 0.01, 0.02, 0.03],  # Multiple beta levels
+            [0, 5e20, 8e20]          # Multiple density limits
         ],
         kwargs_parameters={
-            'min_density': 10,
-            'max_points': 1000
+            'beta_N': 0.03,
+            'n_max': 8e20
         },
         kwargs_plot={
-            'n_range': (0, 2000),
-            'T_range': (0, 200),
-            'xlabel': 'Number of points (n)',
-            'ylabel': 'Time (T)',
+            'n_range': (1e19, 1e21),
+            'T_range': (1, 100),
             'title': 'SLAM Constraints - Multiple Contour Levels',
-            'labels': ['Density contours', 'Point limit contours'],
+            'labels': ['Beta contours', 'Density limits'],
             'colors': ['blue', 'red'],
             'linestyles': ['solid', 'dashed'],
             'add_labels': True,  # Add inline contour labels
@@ -222,5 +226,10 @@ if __name__ == "__main__":
     plt.show()
 
     print("\nExample completed successfully!")
+    print("\nKey points:")
+    print("- n represents plasma density (m⁻³)")
+    print("- T represents electron temperature (keV)")
+    print("- Constraints define feasible operating regions")
+    print("- Multiple constraints can be overlaid to find viable design points")
     print("\nTo save plots, use the 'save_path' parameter in kwargs_plot:")
     print("  kwargs_plot={'save_path': 'my_plot.png', ...}")

@@ -2,13 +2,14 @@
 
 This package provides tools for visualizing 2D contours of constraint functions
 in the design space of SLAM (Simultaneous Localization and Mapping) systems.
+The plots show density (n) on the x-axis and electron temperature (T) on the y-axis.
 
 Main function:
     design_plot: Create 2D contour plots of multiple constraint functions
 
 Example:
     >>> from designpoint import design_plot
-    >>> def constraint(n, T, threshold=10):
+    >>> def constraint(n, T, threshold=10, **kwargs):
     ...     return n / T - threshold
     >>> fig, ax = design_plot(
     ...     function_list=[constraint],

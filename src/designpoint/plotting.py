@@ -21,9 +21,9 @@ DEFAULT_KWARGS_PLOT = {
     'dpi': 100,
 
     # Axes parameters
-    'xlabel': 'n',
-    'ylabel': 'T',
-    'title': 'Design Point Search',
+    'xlabel': 'Density (n)',
+    'ylabel': 'Electron Temperature (T)',
+    'title': 'SLAM Design Point Search',
     'grid': True,
 
     # Per-function styling
@@ -56,13 +56,15 @@ def design_plot(
     Plot 2D contours of multiple functions with different constraint levels.
 
     This function creates a 2D contour plot overlaying multiple functions,
-    each evaluated on a grid of (n, T) values. It's designed for visualizing
-    design space constraints in SLAM and similar optimization problems.
+    each evaluated on a grid of (n, T) values where n represents density and
+    T represents electron temperature. It's designed for visualizing design
+    space constraints in SLAM and similar optimization problems.
 
     Parameters
     ----------
     function_list : List[Callable]
-        List of functions, each with signature func(n, T, **kwargs) -> float.
+        List of functions, each with signature func(n, T, **kwargs) -> float
+        where n is density and T is electron temperature.
         Functions can accept either scalar or numpy array inputs.
     contours : List[List[float]]
         List of contour levels for each function.
