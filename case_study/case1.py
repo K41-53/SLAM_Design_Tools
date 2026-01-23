@@ -73,7 +73,7 @@ fig1, ax1 = design_plot(
             'show_plot': True,
             'add_labels': True,  # Enable contour labels
             'label_fontsize': 15,
-            # 'xscale': 'log',
+            'xscale': 'log',
             # 'yscale': 'log',
             'n_points': 101,
         }

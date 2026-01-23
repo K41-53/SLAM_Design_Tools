@@ -1,6 +1,7 @@
 """Main plotting functionality for design point search visualization."""
 
 from typing import List, Callable, Tuple
+import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.axes import Axes
@@ -156,6 +157,22 @@ def design_plot(
     # 5. Create figure and axes
     fig, ax = plt.subplots(figsize=plot_params['figsize'], dpi=plot_params['dpi'])
 
+    # 5.5. Transform coordinates for log scale to avoid clabel issues
+    # When using log scale, plot in log-transformed coordinates to keep matplotlib
+    # in linear space, then manually set ticks. This fixes clabel truncation issues.
+    use_log_x = plot_params['xscale'] == 'log'
+    use_log_y = plot_params['yscale'] == 'log'
+    
+    if use_log_x:
+        N_plot = np.log10(N)
+    else:
+        N_plot = N
+        
+    if use_log_y:
+        T_plot = np.log10(T)
+    else:
+        T_plot = T
+
     # 6. Plot contours with styling
     contour_sets = []
     num_functions = len(function_list)
@@ -173,9 +190,9 @@ def design_plot(
         linewidth = linewidths[i % len(linewidths)]
         label = labels[i] if i < len(labels) else None
 
-        # Create contour
+        # Create contour - use transformed coordinates
         cs = ax.contour(
-            N, T, Z,
+            N_plot, T_plot, Z,
             levels=levels,
             colors=[color],
             linestyles=[linestyle],
@@ -200,9 +217,58 @@ def design_plot(
     ax.set_ylabel(plot_params['ylabel'])
     ax.set_title(plot_params['title'])
 
-    # Set axis scales (linear or log)
-    ax.set_xscale(plot_params['xscale'])
-    ax.set_yscale(plot_params['yscale'])
+    # Set axis scales - manually for log to fix clabel issues
+    if use_log_x:
+        # Set up log-scale ticks manually
+        from matplotlib.ticker import FixedLocator, FuncFormatter
+        
+        # Determine tick positions in log space
+        n_min, n_max = plot_params['n_range']
+        log_min, log_max = np.log10(n_min), np.log10(n_max)
+        
+        # Create major ticks at integer log values
+        major_ticks = np.arange(np.floor(log_min), np.ceil(log_max) + 1)
+        ax.xaxis.set_major_locator(FixedLocator(major_ticks))
+        
+        # Format ticks as 10^x
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda x, p: f'$10^{{{int(x)}}}$'))
+        
+        # Add minor ticks
+        minor_ticks = []
+        for i in range(int(np.floor(log_min)), int(np.ceil(log_max)) + 1):
+            minor_ticks.extend([np.log10(j * 10**i) for j in range(2, 10)])
+        ax.xaxis.set_minor_locator(FixedLocator(minor_ticks))
+        
+        # Set limits
+        ax.set_xlim(log_min, log_max)
+    else:
+        ax.set_xscale('linear')
+        
+    if use_log_y:
+        # Set up log-scale ticks manually
+        from matplotlib.ticker import FixedLocator, FuncFormatter
+        
+        # Determine tick positions in log space
+        T_min, T_max = plot_params['T_range']
+        log_min, log_max = np.log10(T_min), np.log10(T_max)
+        
+        # Create major ticks at integer log values
+        major_ticks = np.arange(np.floor(log_min), np.ceil(log_max) + 1)
+        ax.yaxis.set_major_locator(FixedLocator(major_ticks))
+        
+        # Format ticks as 10^x
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda x, p: f'$10^{{{int(x)}}}$'))
+        
+        # Add minor ticks
+        minor_ticks = []
+        for i in range(int(np.floor(log_min)), int(np.ceil(log_max)) + 1):
+            minor_ticks.extend([np.log10(j * 10**i) for j in range(2, 10)])
+        ax.yaxis.set_minor_locator(FixedLocator(minor_ticks))
+        
+        # Set limits
+        ax.set_ylim(log_min, log_max)
+    else:
+        ax.set_yscale('linear')
 
     if plot_params['grid']:
         ax.grid(True, alpha=0.3, linestyle=':', linewidth=0.5, which='both')
