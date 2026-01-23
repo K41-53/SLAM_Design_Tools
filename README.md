@@ -16,8 +16,8 @@ A Python package for visualizing design space constraints in SLAM (Simultaneous 
 ### From source (development)
 
 ```bash
-# Clone the repository
-cd DesignPoint
+# Clone the repository, then
+cd <project_root>
 
 # Install in development mode
 pip install -e .
@@ -221,6 +221,7 @@ DesignPoint/
 - Python ≥ 3.9
 - numpy ≥ 1.24.0
 - matplotlib ≥ 3.7.0
+- scipy
 
 ## License
 
