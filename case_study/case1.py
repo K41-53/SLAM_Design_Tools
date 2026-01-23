@@ -8,25 +8,27 @@ kwargs = {
     "B_max": 0.25, # T
     "B_min": 0.05, # T
     "a_s": 0.06, # m
-    "L": 1.5,# m
-    "R": 0.5,
+    "L": 1.5, # m
+    "R": 0.5, # m
+    "tau": 1, # Ti/Te
+    "tauE": 0.1, # ms
 }
 #%%
-def rhoStar_ion_mirror(n, T, a_s, B_max, B_min, **kwargs):
-    rho = np.sqrt(m_p*T*elementary_charge)/(elementary_charge*B_min)
+def rhoStar_ion_mirror(n, T, tau, a_s, B_max, B_min, **kwargs):
+    rho = np.sqrt(m_p*T*tau**elementary_charge)/(elementary_charge*B_min)
     rhoStar = rho / (a_s*np.sqrt(B_max/B_min))
     return rhoStar
 
-def rhoStar_ion_st(n, T, a_s, B_max, B_min, **kwargs):
-    rho = np.sqrt(m_p*T*elementary_charge)/(elementary_charge*B_max)
+def rhoStar_ion_st(n, T, tau, a_s, B_max, B_min, **kwargs):
+    rho = np.sqrt(m_p*T*tau*elementary_charge)/(elementary_charge*B_max)
     rhoStar = rho / a_s
     return rhoStar
 
-def beta_st(n, T, B_max, **kwargs):
-    return n*10**19*T*elementary_charge*2*mu_0/B_max**2
+def beta_st(n, T, B_max, tau, **kwargs):
+    return n*10**19*T*(1+tau)*elementary_charge*2*mu_0/B_max**2
 
-def beta_m(n, T, B_min, **kwargs):
-    return n*10**19*T*elementary_charge*2*mu_0/B_min**2
+def beta_m(n, T, B_min, tau, **kwargs):
+    return n*10**19*T*(1+tau)*elementary_charge*2*mu_0/B_min**2
 
 def nu_star_e(n, T, L, **kwargs):
     """
@@ -69,7 +71,7 @@ def nu_star_e(n, T, L, **kwargs):
     
     return nu_star_e
 
-def nu_star_i(n, T, L, **kwargs):
+def nu_star_i(n, Te, L, tau, **kwargs):
     """
     Calculate ion collisionality parameter nu_star_i.
     
@@ -90,6 +92,7 @@ def nu_star_i(n, T, L, **kwargs):
         Ion collisionality parameter (dimensionless)
     """
     # Convert density to cm^-3
+    T = Te*tau
     n_cm = n * 1e13  # from 10^19 m^-3 to cm^-3
     
     # Coulomb logarithm (typical value for fusion plasmas)
@@ -109,6 +112,11 @@ def nu_star_i(n, T, L, **kwargs):
     nu_star_i = nu_i * tau_i
     
     return nu_star_i
+
+def power_heating(n, T, tau, tauE, a_s, R, L, B_max, B_min, **kwargs):
+    a_m = (a_s*np.sqrt(B_max/B_min))
+    V = 2*L*a_m**2*np.pi + 2*np.pi*np.pi*a_s**2*R
+    return V*n*T*(1+tau)*elementary_charge*10**19/tauE # kW
 #%%
 
 fig1, ax1 = design_plot(
@@ -119,6 +127,7 @@ fig1, ax1 = design_plot(
             beta_m,
             nu_star_e,
             nu_star_i,
+            power_heating,
         ],
         contours=[
             [0.01, 0.05, 0.07, 0.1, 0.15, 0.2], # rho stellarator
@@ -127,11 +136,12 @@ fig1, ax1 = design_plot(
             [0.1, 0.3, 0.5, 0.7], # mirror beta
             [0.1,1,10], # nu_star_e
             [0.1,1,10], # nu_star_i
+            [100, 1000, 2000], # heating power in kW
         ],
         kwargs_parameters=kwargs,
         kwargs_plot={
-            'n_range': (0, 10),
-            'T_range': (0, 150),
+            'n_range': (1e-3, 10),
+            'T_range': (1, 150),
             'title': f'{kwargs}',
             'labels': [
                 r'$\rho^*_s$',
@@ -140,14 +150,17 @@ fig1, ax1 = design_plot(
                 r'$\beta_{m}$',
                 r'$\nu^*_e$',
                 r'$\nu^*_i$',
+                r'$P(kW)$',
             ],
-            'colors': ['C0', 'C0', "C1", "C1", "C2", "C2"],
-            'linestyles': ['dashed', "dotted"]*2+['dashed']*2,
+            'colors': ['C0', 'C0', "C1", "C1", "C2", "C2", "C3"],
+            'linestyles': ['dashed', "dotted"]*2+['dashed']*3,
             'linewidths': [2.0],
             'show_legend': False,
             'show_plot': True,
             'add_labels': True,  # Enable contour labels
             'label_fontsize': 15,
+            # 'xscale': 'log',
+            # 'yscale': 'log',
         }
     )
 fig1.savefig("case1")
