@@ -8,7 +8,9 @@ import numpy.typing as npt
 def create_grid(
     n_range: Tuple[float, float],
     T_range: Tuple[float, float],
-    n_points: int = 100
+    n_points: int = 100,
+    xscale: str = 'linear',
+    yscale: str = 'linear'
 ) -> Tuple[npt.NDArray, npt.NDArray]:
     """
     Create 2D meshgrid for contour plotting.
@@ -21,6 +23,10 @@ def create_grid(
         Range for electron temperature (T) as (T_min, T_max)
     n_points : int, optional
         Number of points per dimension, by default 100
+    xscale : str, optional
+        Scale for x-axis (n): 'linear' or 'log', by default 'linear'
+    yscale : str, optional
+        Scale for y-axis (T): 'linear' or 'log', by default 'linear'
 
     Returns
     -------
@@ -36,9 +42,28 @@ def create_grid(
     (50, 50)
     >>> N.min(), N.max()
     (0.0, 10.0)
+
+    >>> # Log scale example
+    >>> N, T = create_grid((1, 100), (1, 10), n_points=50, xscale='log')
+    >>> N.shape
+    (50, 50)
     """
-    n = np.linspace(n_range[0], n_range[1], n_points)
-    T = np.linspace(T_range[0], T_range[1], n_points)
+    # Create x-axis (n) values
+    if xscale == 'log':
+        if n_range[0] <= 0:
+            raise ValueError("For log scale, n_range must have positive values (n_min > 0)")
+        n = np.logspace(np.log10(n_range[0]), np.log10(n_range[1]), n_points)
+    else:
+        n = np.linspace(n_range[0], n_range[1], n_points)
+
+    # Create y-axis (T) values
+    if yscale == 'log':
+        if T_range[0] <= 0:
+            raise ValueError("For log scale, T_range must have positive values (T_min > 0)")
+        T = np.logspace(np.log10(T_range[0]), np.log10(T_range[1]), n_points)
+    else:
+        T = np.linspace(T_range[0], T_range[1], n_points)
+
     N, T_grid = np.meshgrid(n, T)
     return N, T_grid
 

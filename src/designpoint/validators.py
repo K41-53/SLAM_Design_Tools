@@ -65,6 +65,26 @@ def validate_inputs(
         if not isinstance(n_points, int) or n_points < 2:
             raise ValueError(f"n_points must be an integer >= 2, got {n_points}")
 
+    # Validate xscale if provided
+    if 'xscale' in kwargs_plot:
+        xscale = kwargs_plot['xscale']
+        if xscale not in ['linear', 'log']:
+            raise ValueError(f"xscale must be 'linear' or 'log', got '{xscale}'")
+        # Check that n_range is positive if log scale
+        if xscale == 'log' and 'n_range' in kwargs_plot:
+            if kwargs_plot['n_range'][0] <= 0:
+                raise ValueError("For log scale, n_range must have positive values (n_min > 0)")
+
+    # Validate yscale if provided
+    if 'yscale' in kwargs_plot:
+        yscale = kwargs_plot['yscale']
+        if yscale not in ['linear', 'log']:
+            raise ValueError(f"yscale must be 'linear' or 'log', got '{yscale}'")
+        # Check that T_range is positive if log scale
+        if yscale == 'log' and 'T_range' in kwargs_plot:
+            if kwargs_plot['T_range'][0] <= 0:
+                raise ValueError("For log scale, T_range must have positive values (T_min > 0)")
+
 
 def _validate_range(range_val: Tuple[float, float], name: str) -> None:
     """

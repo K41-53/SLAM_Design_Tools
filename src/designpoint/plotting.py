@@ -25,6 +25,8 @@ DEFAULT_KWARGS_PLOT = {
     'ylabel': 'Electron Temperature (T)',
     'title': 'SLAM Design Point Search',
     'grid': True,
+    'xscale': 'linear',  # 'linear' or 'log'
+    'yscale': 'linear',  # 'linear' or 'log'
 
     # Per-function styling
     'colors': ['blue', 'red', 'green', 'orange', 'purple', 'brown', 'pink', 'gray'],
@@ -140,7 +142,9 @@ def design_plot(
     N, T = create_grid(
         n_range=plot_params['n_range'],
         T_range=plot_params['T_range'],
-        n_points=plot_params['n_points']
+        n_points=plot_params['n_points'],
+        xscale=plot_params['xscale'],
+        yscale=plot_params['yscale']
     )
 
     # 4. Evaluate each function on grid
@@ -189,8 +193,12 @@ def design_plot(
     ax.set_ylabel(plot_params['ylabel'])
     ax.set_title(plot_params['title'])
 
+    # Set axis scales (linear or log)
+    ax.set_xscale(plot_params['xscale'])
+    ax.set_yscale(plot_params['yscale'])
+
     if plot_params['grid']:
-        ax.grid(True, alpha=0.3, linestyle=':', linewidth=0.5)
+        ax.grid(True, alpha=0.3, linestyle=':', linewidth=0.5, which='both')
 
     if plot_params['show_legend'] and plot_params['labels'] is not None:
         # Create legend from labeled contours

@@ -5,6 +5,7 @@ A Python package for visualizing design space constraints in SLAM (Simultaneous 
 ## Features
 
 - Plot multiple constraint functions on a single 2D grid (density vs electron temperature)
+- **Logarithmic scale support** for x and y axes with automatic log-spaced grid generation
 - Flexible contour levels for each function
 - Comprehensive customization options (colors, line styles, labels)
 - Support for both vectorized and scalar functions
@@ -85,12 +86,58 @@ fig, ax = design_plot(
 )
 ```
 
+### Logarithmic Scale Plotting
+
+For parameters spanning multiple orders of magnitude, use logarithmic scales:
+
+```python
+def power_law(n, T, alpha=10, **kwargs):
+    """Power law constraint: n * T^2 = alpha."""
+    return n * T**2 - alpha
+
+# Plot with log-log scale
+fig, ax = design_plot(
+    function_list=[power_law],
+    contours=[[1, 5, 10, 20, 50]],
+    kwargs_parameters={'alpha': 10},
+    kwargs_plot={
+        'n_range': (1, 1000),      # Must be positive for log scale
+        'T_range': (0.1, 100),     # Must be positive for log scale
+        'xscale': 'log',           # Logarithmic x-axis
+        'yscale': 'log',           # Logarithmic y-axis
+        'grid': True,              # Grid automatically uses log spacing
+        'title': 'Power Law Constraint (Log-Log Scale)',
+        'xlabel': 'Density n (log scale)',
+        'ylabel': 'Temperature T (log scale)',
+    }
+)
+```
+
+**Scale Options:**
+- `'linear'` (default): Standard linear scale
+- `'log'`: Logarithmic scale with automatic log-spaced grid generation
+
+**Common Configurations:**
+- **Log-Log**: `xscale='log', yscale='log'` - Both axes logarithmic
+- **Semi-Log X**: `xscale='log', yscale='linear'` - Only x-axis logarithmic
+- **Semi-Log Y**: `xscale='linear', yscale='log'` - Only y-axis logarithmic
+
+**Requirements for Log Scale:**
+- Ranges must have positive values (min > 0)
+- Grid points automatically generated with `np.logspace()` instead of `np.linspace()`
+- Matplotlib automatically handles logarithmic grid lines (major and minor)
+
+**Benefits:**
+- Visualize wide parameter ranges (multiple orders of magnitude)
+- Power law relationships appear as straight lines in log-log plots
+- Better resolution across wide ranges
+- Ideal for SLAM fusion parameters (density, temperature, power)
+
 ### More Examples
 
-See `examples/basic_usage.py` for more comprehensive examples including:
-- Multiple contour levels per function
-- Custom styling options
-- Saving plots to files
+See the examples directory for comprehensive demonstrations:
+- `examples/basic_usage.py` - Multiple contour levels, custom styling, saving plots
+- `examples/log_scale_example.py` - Logarithmic scale examples with SLAM physics constraints
 
 ## API Reference
 
@@ -126,7 +173,7 @@ Creates a 2D contour plot of multiple functions with different constraint levels
 - `kwargs_plot`: Dictionary of plotting configuration parameters
   - Grid parameters: `n_range` (density range), `T_range` (temperature range), `n_points`
   - Figure parameters: `figsize`, `dpi`
-  - Axes parameters: `xlabel`, `ylabel`, `title`, `grid`
+  - Axes parameters: `xlabel`, `ylabel`, `title`, `grid`, `xscale` ('linear' or 'log'), `yscale` ('linear' or 'log')
   - Styling: `colors`, `linestyles`, `linewidths`, `labels`
   - Legend: `show_legend`, `legend_loc`
   - Output: `show_plot`, `save_path`
@@ -158,11 +205,13 @@ DesignPoint/
 │   ├── plotting.py         # Main plotting function
 │   ├── grid.py             # Grid generation utilities
 │   └── validators.py       # Input validation
-├── tests/                  # Test suite
+├── tests/                  # Test suite (56 tests)
 │   ├── test_plotting.py    # Tests for plotting
-│   └── test_grid.py        # Tests for grid utilities
+│   ├── test_grid.py        # Tests for grid utilities
+│   └── test_log_scale.py   # Tests for log scale features
 ├── examples/               # Usage examples
-│   └── basic_usage.py      # Comprehensive examples
+│   ├── basic_usage.py      # Comprehensive examples
+│   └── log_scale_example.py # Log scale demonstrations
 ├── pyproject.toml          # Package configuration
 └── README.md               # This file
 ```
