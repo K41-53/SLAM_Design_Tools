@@ -15,7 +15,7 @@ kwargs = {
 }
 #%%
 def rhoStar_ion_mirror(n, T, tau, a_s, B_max, B_min, **kwargs):
-    rho = np.sqrt(m_p*T*tau**elementary_charge)/(elementary_charge*B_min)
+    rho = np.sqrt(m_p*T*tau*elementary_charge)/(elementary_charge*B_min)
     rhoStar = rho / (a_s*np.sqrt(B_max/B_min))
     return rhoStar
 
@@ -130,8 +130,8 @@ fig1, ax1 = design_plot(
             power_heating,
         ],
         contours=[
-            [0.01, 0.05, 0.07, 0.1, 0.15, 0.2], # rho stellarator
-            [0.01, 0.05, 0.07, 0.1, 0.15, 0.2], # rho mirror
+            [0.01, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3], # rho stellarator
+            [0.01, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3], # rho mirror
             [0.01, 0.05, 0.1], # st beta
             [0.1, 0.3, 0.5, 0.7], # mirror beta
             [0.1,1,10], # nu_star_e
