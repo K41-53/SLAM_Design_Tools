@@ -24,5 +24,8 @@ def V_stellarator(a_s, B_max, B_min, R, **kwargs):
 def V_total(**kwargs):
     return V_mirror(**kwargs)+V_stellarator(**kwargs)
 
-def volumn_ratio(**kwargs):
+def volumn_ratio(**kwargs): # V_mirror/V_stellarator
     return V_mirror(**kwargs)/V_stellarator(**kwargs)
+
+def sudo_power_ratio(**kwargs): #Psudo_mirror/ Psudo_stellarator
+    return volumn_ratio(**kwargs) * kwargs["B_max"] / kwargs["B_min"]
