@@ -196,6 +196,24 @@ pytest tests/
 pytest --cov=designpoint tests/
 ```
 
+## Function Summary
+
+| Function Name | Description | Parameters | Return Value |
+|---------------|-------------|------------|--------------|
+| rhoStar_ion_mirror | Calculate normalized ion Larmor radius for mirror configuration | n (10^19 m^-3), Te (eV), tau (Ti/Te), a_s (m), B_max (T), B_min (T) | Normalized ion Larmor radius (dimensionless) |
+| rhoStar_ion_st | Calculate normalized ion Larmor radius for stellarator configuration | n (10^19 m^-3), Te (eV), tau (Ti/Te), a_s (m), B_max (T), B_min (T) | Normalized ion Larmor radius (dimensionless) |
+| beta_st | Calculate plasma beta for stellarator configuration | n (10^19 m^-3), Te (eV), B_max (T), tau (Ti/Te) | Plasma beta (dimensionless) |
+| beta_m | Calculate plasma beta for mirror configuration | n (10^19 m^-3), Te (eV), B_min (T), tau (Ti/Te) | Plasma beta (dimensionless) |
+| nu_star_e | Calculate electron collisionality parameter | n (10^19 m^-3), Te (eV), L (m) | Electron collisionality parameter (dimensionless) |
+| nu_star_i | Calculate ion collisionality parameter | n (10^19 m^-3), Te (eV), L (m), tau (Ti/Te) | Ion collisionality parameter (dimensionless) |
+| power_heating | Calculate required heating power for plasma confinement | n (10^19 m^-3), Te (eV), tau (Ti/Te), tauE (ms), a_s (m), R (m), L (m), B_max (T), B_min (T) | Required heating power (kW) |
+| sudo_power | Calculate approximate power requirements for plasma confinement | n (10^19 m^-3), Te (eV), B_max(T), B_min(T) | Approximate power requirement (kW) |
+| V_mirror | Calculate volume of mirror configuration | a_s (m), B_max (T), B_min (T), L (m) | Volume (m^3) |
+| V_stellarator | Calculate volume of stellarator configuration | a_s (m), B_max (T), B_min (T), R (m) | Volume (m^3) |
+| V_total | Calculate total volume of combined mirror and stellarator configuration | - | Total volume (m^3) |
+| volumn_ratio | Calculate volume ratio between mirror and stellarator configurations | - | Volume ratio (dimensionless) |
+| sudo_power_ratio | Calculate approximate power ratio between mirror and stellarator configurations | - | Power ratio (dimensionless) |
+
 ## Project Structure
 
 ```

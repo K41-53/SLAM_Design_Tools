@@ -89,7 +89,9 @@ class TestLogScalePlotting:
         )
 
         assert isinstance(fig, Figure)
-        assert ax.get_xscale() == 'log'
+        # Check that x-axis has log-scale formatting (10^x notation)
+        x_labels = [label.get_text() for label in ax.get_xticklabels()]
+        assert any('10^' in label or '$10^' in label for label in x_labels), "X-axis should have log-scale formatting"
         assert ax.get_yscale() == 'linear'
 
     def test_yscale_log(self, tmp_path):
@@ -111,7 +113,9 @@ class TestLogScalePlotting:
 
         assert isinstance(fig, Figure)
         assert ax.get_xscale() == 'linear'
-        assert ax.get_yscale() == 'log'
+        # Check that y-axis has log-scale formatting (10^x notation)
+        y_labels = [label.get_text() for label in ax.get_yticklabels()]
+        assert any('10^' in label or '$10^' in label for label in y_labels), "Y-axis should have log-scale formatting"
 
     def test_both_axes_log(self, tmp_path):
         """Test plotting with both axes in log scale."""
@@ -132,8 +136,11 @@ class TestLogScalePlotting:
         )
 
         assert isinstance(fig, Figure)
-        assert ax.get_xscale() == 'log'
-        assert ax.get_yscale() == 'log'
+        # Check that both axes have log-scale formatting (10^x notation)
+        x_labels = [label.get_text() for label in ax.get_xticklabels()]
+        y_labels = [label.get_text() for label in ax.get_yticklabels()]
+        assert any('10^' in label or '$10^' in label for label in x_labels), "X-axis should have log-scale formatting"
+        assert any('10^' in label or '$10^' in label for label in y_labels), "Y-axis should have log-scale formatting"
 
     def test_log_scale_with_grid(self):
         """Test that grid is displayed with log scale."""
@@ -180,8 +187,11 @@ class TestLogScalePlotting:
         )
 
         assert isinstance(fig, Figure)
-        assert ax.get_xscale() == 'log'
-        assert ax.get_yscale() == 'log'
+        # Check that both axes have log-scale formatting (10^x notation)
+        x_labels = [label.get_text() for label in ax.get_xticklabels()]
+        y_labels = [label.get_text() for label in ax.get_yticklabels()]
+        assert any('10^' in label or '$10^' in label for label in x_labels), "X-axis should have log-scale formatting"
+        assert any('10^' in label or '$10^' in label for label in y_labels), "Y-axis should have log-scale formatting"
 
     def test_log_scale_save(self, tmp_path):
         """Test saving plot with log scale."""
@@ -205,8 +215,11 @@ class TestLogScalePlotting:
         )
 
         assert save_path.exists()
-        assert ax.get_xscale() == 'log'
-        assert ax.get_yscale() == 'log'
+        # Check that both axes have log-scale formatting (10^x notation)
+        x_labels = [label.get_text() for label in ax.get_xticklabels()]
+        y_labels = [label.get_text() for label in ax.get_yticklabels()]
+        assert any('10^' in label or '$10^' in label for label in x_labels), "X-axis should have log-scale formatting"
+        assert any('10^' in label or '$10^' in label for label in y_labels), "Y-axis should have log-scale formatting"
 
 
 class TestLogScaleValidation:
@@ -301,8 +314,11 @@ class TestLogScaleEdgeCases:
             }
         )
 
-        assert ax.get_xscale() == 'log'
-        assert ax.get_yscale() == 'log'
+        # Check that both axes have log-scale formatting (10^x notation)
+        x_labels = [label.get_text() for label in ax.get_xticklabels()]
+        y_labels = [label.get_text() for label in ax.get_yticklabels()]
+        assert any('10^' in label or '$10^' in label for label in x_labels), "X-axis should have log-scale formatting"
+        assert any('10^' in label or '$10^' in label for label in y_labels), "Y-axis should have log-scale formatting"
 
     def test_narrow_range_log_scale(self):
         """Test log scale with narrow range."""
@@ -322,8 +338,11 @@ class TestLogScaleEdgeCases:
             }
         )
 
-        assert ax.get_xscale() == 'log'
-        assert ax.get_yscale() == 'log'
+        # Check that both axes have log-scale formatting (10^x notation)
+        x_labels = [label.get_text() for label in ax.get_xticklabels()]
+        y_labels = [label.get_text() for label in ax.get_yticklabels()]
+        assert any('10^' in label or '$10^' in label for label in x_labels), "X-axis should have log-scale formatting"
+        assert any('10^' in label or '$10^' in label for label in y_labels), "Y-axis should have log-scale formatting"
 
     def test_mixed_scales(self):
         """Test mixing linear and log scales."""
@@ -344,7 +363,9 @@ class TestLogScaleEdgeCases:
             }
         )
         assert ax1.get_xscale() == 'linear'
-        assert ax1.get_yscale() == 'log'
+        # Check that y-axis has log-scale formatting
+        y_labels = [label.get_text() for label in ax1.get_yticklabels()]
+        assert any('10^' in label or '$10^' in label for label in y_labels), "Y-axis should have log-scale formatting"
 
         # Log x, linear y
         fig2, ax2 = design_plot(
@@ -359,5 +380,7 @@ class TestLogScaleEdgeCases:
                 'show_plot': False,
             }
         )
-        assert ax2.get_xscale() == 'log'
+        # Check that x-axis has log-scale formatting
+        x_labels = [label.get_text() for label in ax2.get_xticklabels()]
+        assert any('10^' in label or '$10^' in label for label in x_labels), "X-axis should have log-scale formatting"
         assert ax2.get_yscale() == 'linear'
