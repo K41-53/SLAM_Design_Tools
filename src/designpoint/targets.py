@@ -252,7 +252,7 @@ def sudo_power(n, Te, **kwargs):
         Approximate power requirement in kW
     """
     # n = 0.25 sqrt(PB/a^2R)
-    power_s = (0.1*n / (0.25*np.sqrt(2)))**2 * V_stellarator(**kwargs) / kwargs["B_max"]
-    power_m = (0.1*n / (0.25*np.sqrt(2)))**2 * V_mirror(**kwargs) / kwargs["B_min"]
+    power_s = (0.1*n / (0.25*np.pi*np.sqrt(2)))**2 * V_stellarator(**kwargs) / kwargs["B_max"]
+    power_m = (0.1*n / (0.25*np.pi*np.sqrt(2)))**2 * V_mirror(**kwargs) / kwargs["B_min"]
     power = power_m + power_s # MW
     return power * 1000 # kW
