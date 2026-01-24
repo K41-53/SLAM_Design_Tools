@@ -1,6 +1,6 @@
 # Design Point Search for SLAM
 
-A Python package for visualizing design space constraints in SLAM (Simultaneous Localization and Mapping) systems through 2D contour plots. The package plots density (n) versus electron temperature (T) to help explore feasible operating regions.
+A Python package for visualizing design space constraints in SLAM (Stellarator Linked Axisymmetric Mirror) through 2D contour plots. The package plots density (n) versus electron temperature (T) to help explore feasible operating regions.
 
 ## Features
 
