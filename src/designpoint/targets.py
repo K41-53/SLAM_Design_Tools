@@ -1,7 +1,9 @@
 import numpy as np
 from scipy.constants import mu_0, m_e, m_p, elementary_charge
+from designpoint.parameters_funcs import V_mirror, V_stellarator
 
-# examples of parameters and unit, n in 10^19, Te in eV
+# examples of parameters and unit, 
+# n in 10^{19} m^{-3}, Te in eV
 # kwargs = {
 #     "B_max": 0.25, # T
 #     "B_min": 0.05, # T
@@ -115,3 +117,10 @@ def power_heating(n, Te, tau, tauE, a_s, R, L, B_max, B_min, **kwargs):
     a_m = (a_s*np.sqrt(B_max/B_min))
     V = 2*L*a_m**2*np.pi + 2*np.pi*np.pi*a_s**2*R
     return V*n*Te*(1+tau)*elementary_charge*10**19/tauE # kW
+
+def sudo_power(n, Te, **kwargs):
+    # n = 0.25 sqrt(PB/a^2R)
+    power_s = (0.1*n / (0.25*np.pi*np.sqrt(2)))**2 * V_stellarator(**kwargs) / kwargs["B_max"]
+    power_m = (0.1*n / (0.25*np.pi*np.sqrt(2)))**2 * V_mirror(**kwargs) / kwargs["B_min"]
+    power = power_m + power_s # MW
+    return power * 1000 # kW
